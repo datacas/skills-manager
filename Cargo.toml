@@ -17,7 +17,7 @@ toml = "0.8"
 ureq = "2"
 dialoguer = { version = "0.11", default-features = false }
 ratatui = "0.29"
-indicatif = "0.17"
+indicatif = "0.18"
 sha1_smol = "1"
 
 [profile.release]
