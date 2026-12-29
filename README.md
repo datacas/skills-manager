@@ -2,6 +2,8 @@
 
 # ⚡ skm
 
+**Español** · [English](README.en.md)
+
 **Todas tus skills, plugins y servidores MCP, en una sola pantalla.**
 
 Qué tienes instalado en Claude Code, Codex y OpenCode, qué se ha quedado viejo y cómo ponerlo al día.
