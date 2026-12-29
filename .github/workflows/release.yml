@@ -3,6 +3,9 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Ensayo sin publicar cuando cambia algo que puede romper la compilación
+  pull_request:
+    paths: [Cargo.toml, Cargo.lock, .github/workflows/release.yml]
 
 permissions:
   contents: read
@@ -25,20 +28,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: La etiqueta coincide con Cargo.toml
+        if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add "$TARGET"
       - run: cargo test --locked
       - run: cargo build --release --locked --target "$TARGET"
+      - run: file "target/$TARGET/release/skm"
       - run: tar -czf "skm-$TARGET.tar.gz" -C "target/$TARGET/release" skm
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: skm-${{ matrix.target }}
           path: skm-*.tar.gz
           if-no-files-found: error
 
   publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10

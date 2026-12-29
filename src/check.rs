@@ -52,14 +52,14 @@ fn reqs_for(c: &Check) -> Vec<Req> {
 fn http(agent: &ureq::Agent, url: &str, token: Option<&str>) -> Option<String> {
     let mut r = agent.get(url);
     if url.starts_with("https://api.github.com") {
-        r = r.set("Accept", "application/vnd.github+json");
+        r = r.header("Accept", "application/vnd.github+json");
         if let Some(t) = token {
-            r = r.set("Authorization", &format!("Bearer {t}"));
+            r = r.header("Authorization", format!("Bearer {t}"));
         }
     }
     match r.call() {
-        Ok(resp) => resp.into_string().ok(),
-        Err(ureq::Error::Status(404, _)) => Some(NOT_FOUND.to_string()),
+        Ok(mut resp) => resp.body_mut().read_to_string().ok(),
+        Err(ureq::Error::StatusCode(404)) => Some(NOT_FOUND.to_string()),
         Err(_) => None,
     }
 }
@@ -82,10 +82,11 @@ pub fn run_checks(comps: &mut [Component], token: Option<String>) {
             }
         }
     }
-    let agent = ureq::AgentBuilder::new()
-        .timeout(Duration::from_secs(15))
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(15)))
         .user_agent(concat!("skm/", env!("CARGO_PKG_VERSION")))
-        .build();
+        .build()
+        .into();
     let res = par_map(&reqs, |r| match r {
         Req::Http(u) => http(&agent, u, token.as_deref()),
         Req::Cmd(a) => run(a),
