@@ -1,0 +1,5 @@
+/target
+.env*
+# Informes generados: contienen rutas y configuración del equipo
+/legacy/agent-auditor-report.*
+__pycache__/
